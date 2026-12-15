@@ -5,7 +5,7 @@ import typescript from '@rollup/plugin-typescript';
 import terser from '@rollup/plugin-terser';
 import path from 'path';
 
-import pkg from './package.json';
+import pkg from './package.json' with { type: 'json' };
 const output = {
 	banner: `/**\n * ${pkg.title} - ${pkg.description} \n * ${pkg.homepage}\n *\n * @author ${pkg.author.name} <${pkg.author.email}>\n * @license ${pkg.license}\n *\n * @version ${pkg.version}\n */\n`,
 	sourcemap: true,
