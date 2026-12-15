@@ -11,6 +11,7 @@ export type CollapsableOptions = {
 	eventDelayGetAnimationsWithSubtree: boolean
 	accordion: boolean
 	collapsableAll: boolean
+	focusOnCollapse: boolean
 	externalLinks: {
 		selector: string
 		preventDefault: boolean
@@ -55,6 +56,11 @@ export class Collapsable {
 
 		// Is it possible to collapsable (close) all elements from giver collapsable set?
 		collapsableAll: true,
+
+		// When the box is collapsed while the focus is inside it (e.g. on a close button placed in the box), the focus
+		// is moved to the control used for collapsing, or to the first visible control or external link outside the box.
+		// Otherwise, the focus would stay on an element hidden by `aria-hidden` and then fall back to the `body`.
+		focusOnCollapse: true,
 
 		// External links for operating collapsable set. These could be anywhere in the DOM.
 		externalLinks: {
