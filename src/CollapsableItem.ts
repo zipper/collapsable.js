@@ -242,6 +242,10 @@ export class CollapsableItem {
 
 		this.controlInteractiveElements.forEach((link) => link.setAttribute('aria-expanded', String(action === 'expand')))
 
+		if (action === 'collapse' && options.focusOnCollapse) {
+			this.moveFocusOutOfBoxes(collapsableEvent)
+		}
+
 		this.boxElements.forEach((box) => {
 			box.setAttribute('aria-hidden', String(action !== 'expand'))
 
@@ -281,6 +285,35 @@ export class CollapsableItem {
 		})
 
 		return true
+	}
+
+	/**
+	 * Moves the focus out of the boxes before they are hidden. The control used for collapsing is preferred, then the
+	 * first visible control and external link outside the boxes. If there is none, the focus is just removed.
+	 */
+	private moveFocusOutOfBoxes(collapsableEvent: any): void {
+		const activeElement = document.activeElement
+
+		if (!(activeElement instanceof HTMLElement) || !this.isInBoxes(activeElement)) {
+			return
+		}
+
+		const eventTarget = collapsableEvent?.target instanceof Node ? collapsableEvent.target : null
+		const extLinkElements = this.collapsable.getExtLinkById(this.id).map((extLink) => extLink.extLink)
+		const candidates = [...this.controlInteractiveElements, ...extLinkElements].filter(
+			(element) => !this.isInBoxes(element) && element.getClientRects().length > 0
+		)
+		const target = candidates.find((element) => eventTarget !== null && element.contains(eventTarget)) ?? candidates[0]
+
+		if (target) {
+			target.focus({ preventScroll: true })
+		} else {
+			activeElement.blur()
+		}
+	}
+
+	private isInBoxes(element: Element): boolean {
+		return this.boxElements.some((box) => box.contains(element))
 	}
 
 	private waitForAnimationsWithTimeout(animations: Animation[]): Promise<void | Animation[]> {
