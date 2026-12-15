@@ -288,8 +288,9 @@ export class CollapsableItem {
 	}
 
 	/**
-	 * Moves the focus out of the boxes before they are hidden. The control used for collapsing is preferred, then the
-	 * first visible control and external link outside the boxes. If there is none, the focus is just removed.
+	 * Moves the focus out of the boxes before they are hidden. The element which triggered collapsing is preferred,
+	 * even if it belongs to another item (e.g. a tab of an accordion expanding another item), then the first visible
+	 * control and external link outside the boxes. If there is none, the focus is just removed.
 	 */
 	private moveFocusOutOfBoxes(collapsableEvent: any): void {
 		const activeElement = document.activeElement
@@ -298,12 +299,15 @@ export class CollapsableItem {
 			return
 		}
 
-		const eventTarget = collapsableEvent?.target instanceof Node ? collapsableEvent.target : null
+		const eventTarget: unknown = collapsableEvent?.target
+		const trigger =
+			eventTarget instanceof Element ? eventTarget.closest<HTMLElement>('a[href], button, [tabindex]') : null
 		const extLinkElements = this.collapsable.getExtLinkById(this.id).map((extLink) => extLink.extLink)
-		const candidates = [...this.controlInteractiveElements, ...extLinkElements].filter(
-			(element) => !this.isInBoxes(element) && element.getClientRects().length > 0
+		const candidates = [trigger, ...this.controlInteractiveElements, ...extLinkElements].filter(
+			(element): element is HTMLElement =>
+				element !== null && !this.isInBoxes(element) && element.getClientRects().length > 0
 		)
-		const target = candidates.find((element) => eventTarget !== null && element.contains(eventTarget)) ?? candidates[0]
+		const target = candidates[0]
 
 		if (target) {
 			target.focus({ preventScroll: true })
